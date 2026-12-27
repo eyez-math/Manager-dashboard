@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>דשבורד הנהלה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* ============================================================
+   כאן מדביקים את הכתובת שקיבלתם מ-Apps Script (מסתיימת ב-/exec)
+   כל עוד השורה ריקה, האפליקציה מציגה נתוני הדגמה בלבד
+   ============================================================ */
+const SCRIPT_URL = '';
+</script>
+<style>
+:root{
+  --bg:#eef3f4;--card:#fff;--ink:#16292e;--ink2:#56696f;--line:#dde6e8;--soft:#f5f8f9;
+  --brand:#0f4f5c;--brand2:#0b3d48;--brand-soft:#dcecef;
+  --t:#257de0;--s:#f47230;
+  --good:#0b7a35;--good-bg:#e2f4e8;--warn:#8a5a00;--warn-bg:#fdf0d2;--bad:#b3261e;--bad-bg:#fce6e4;
+  --r:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "IBM Plex Sans Hebrew",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #6fb7c5;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+bdi{unicode-bidi:isolate}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+header{background:var(--brand);color:#fff}
+.bar{max-width:1240px;margin:auto;padding:16px 20px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:22px;font-weight:700}
+.sub{font-size:14px;color:#c3dde2}
+.tools{display:flex;gap:8px}
+.tools button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 14px;min-height:40px}
+.tools button:hover{background:rgba(255,255,255,.22)}
+nav{max-width:1240px;margin:10px auto 0;padding:0 20px;display:flex;gap:4px}
+nav button{background:none;border:0;color:#c3dde2;padding:10px 20px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
+nav button:hover{color:#fff}
+nav button[aria-selected=true]{background:var(--bg);color:var(--brand2)}
+main{max-width:1240px;margin:auto;padding:20px}
+.note{background:var(--warn-bg);color:#5f3f00;border-radius:12px;padding:10px 16px;margin-bottom:16px;font-size:15px}
+
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;min-width:0}
+.card h2{font-size:18px;font-weight:600}
+.card .cap{font-size:14px;color:var(--ink2);margin-top:2px}
+.kpi{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin:10px 0 4px}
+.kpi b{font-size:46px;line-height:1.1;font-weight:700}
+.delta{font-weight:600;font-size:15px}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--ink2)}
+.kpi-line{color:var(--ink2);font-size:15px;margin-bottom:12px}
+.kpi-line strong{color:var(--ink)}
+.chart{position:relative;margin-top:12px;min-height:60px}
+.chart svg{display:block;width:100%;direction:ltr;overflow:visible}
+.chart svg text{font-family:inherit;font-size:12px;fill:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink2);margin-top:10px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5;white-space:nowrap;z-index:5;top:0}
+.tip i{box-shadow:0 0 0 1.5px #fff;display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px}
+
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list button{width:100%;background:none;border:0;border-top:1px solid var(--line);padding:9px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto 78px;gap:12px;align-items:center;text-align:start;min-height:46px}
+.list li:first-child button{border-top:0}
+.list button:hover{background:var(--soft)}
+.list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.list small{color:var(--ink2);font-size:14px;font-weight:400}
+.list .v,.tw{white-space:nowrap}
+.list .v{font-weight:600;text-align:end}
+.more{background:none;border:0;color:var(--brand);font-weight:600;padding:10px 4px;min-height:44px}
+.more:hover{text-decoration:underline}
+.empty{color:var(--ink2);padding:22px 4px;text-align:center}
+
+.filters{background:var(--card);border-radius:var(--r);padding:16px 20px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2)}
+.f select,.f input[type=search],.f input[type=number]{background:var(--soft);border:1px solid #c9d6d9;border-radius:10px;padding:7px 10px;min-height:42px;color:var(--ink);font-size:16px}
+.f input[type=number]{width:74px;text-align:center}
+.thr{display:flex;gap:10px;align-items:center}
+.thr input[type=range]{width:150px;accent-color:var(--brand);direction:ltr}
+.seg{display:flex;background:var(--soft);border:1px solid #c9d6d9;border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 13px;min-height:40px;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{border:1px solid #c9d6d9;background:#fff;border-radius:99px;padding:6px 14px;min-height:40px}
+.chips button b{margin-inline-start:5px}
+.chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+.btn{border:1px solid #c9d6d9;background:#fff;border-radius:10px;padding:7px 14px;min-height:42px;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.main{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.main:hover{background:var(--brand2)}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;font-weight:500;color:var(--ink2);text-align:start;padding:0 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+th button{background:none;border:0;padding:8px 0;font-weight:inherit;color:inherit;min-height:40px}
+th button:hover,th[aria-sort] button{color:var(--ink);font-weight:600}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:var(--soft)}
+td .link{background:none;border:0;padding:4px 0;font-weight:500;text-align:start}
+.meter{display:flex;align-items:center;gap:10px}
+.meter span.tr{flex:1;min-width:60px;height:8px;border-radius:4px;background:#e6edef;overflow:hidden;direction:rtl}
+.meter span.tr i{display:block;height:100%;border-radius:4px}
+.meter .n{min-width:44px;font-weight:600}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:14px;font-weight:500;white-space:nowrap}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.over{color:var(--warn);font-weight:600}
+
+.heat{display:grid;gap:3px;margin-top:14px;font-size:13px}
+.heat .h{color:var(--ink2);text-align:center;align-self:center}
+.heat button{border:0;border-radius:7px;min-height:44px;padding:0;font-weight:600}
+.heat button.on{outline:3px solid var(--ink);outline-offset:1px}
+
+dialog{border:0;border-radius:20px;padding:24px;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 32px);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(11,40,47,.55)}
+dialog h2{font-size:22px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.facts div{background:var(--soft);border-radius:12px;padding:12px}
+.facts div>span{display:block;font-size:14px;color:var(--ink2)}
+.facts b{font-size:21px}
+.weeks{margin-top:14px}
+.weeks summary{cursor:pointer;font-weight:600;color:var(--brand);padding:8px 0}
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set small{display:block;color:var(--ink2);font-size:14px}
+.defs{font-size:15px;color:var(--ink2);margin-top:14px;padding-inline-start:20px}
+.defs li{margin-bottom:5px}
+
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--brand)}
+.gate form,.gate .box{background:#fff;border-radius:22px;padding:32px;width:min(400px,100%)}
+.gate h1{font-size:26px}
+.gate label.p{display:block;margin-top:20px;font-weight:500}
+.gate input[type=password]{width:100%;min-height:48px;border:1px solid #c9d6d9;border-radius:12px;padding:8px 14px;margin-top:6px;direction:ltr;text-align:center;font-size:18px}
+.gate .rem{display:flex;gap:8px;align-items:center;margin:14px 0;font-size:15px;color:var(--ink2)}
+.gate .rem input{width:20px;height:20px;accent-color:var(--brand)}
+.gate .btn{width:100%;min-height:48px;font-weight:600}
+.err{color:var(--bad);margin-top:12px;font-weight:500}
+@media(max-width:820px){
+  .g2{grid-template-columns:minmax(0,1fr)}
+  main{padding:14px}.card{padding:16px}
+  .hide-m{display:none}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  nav{padding:0 10px}nav button{flex:1;padding:10px 6px}
+  .f.grow{width:100%}.f.grow input{width:100%}
+  td,th{padding-inline:5px}
+  .heat{font-size:11px;gap:2px}.heat button{border-radius:5px;min-height:38px}
+}
+@media(prefers-reduced-motion:no-preference){.btn,.tools button,.chips button{transition:background .15s}}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <form id="login">
+    <h1>דשבורד הנהלה</h1>
+    <p class="cap">מעקב הזנת משוב והיעדרויות תלמידים</p>
+    <label class="p">סיסמה<input type="password" id="pw" autocomplete="current-password" required></label>
+    <label class="rem"><input type="checkbox" id="rem"> לזכור אותי במחשב הזה</label>
+    <button class="btn main" id="go">כניסה</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="bar">
+      <div><h1>דשבורד הנהלה</h1><p class="sub" id="stamp"></p></div>
+      <div class="tools">
+        <button id="refresh">רענון נתונים</button>
+        <button id="openSet">הגדרות</button>
+        <button id="logout">יציאה</button>
+      </div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" data-tab="home">סקירה</button>
+      <button role="tab" data-tab="t">מורים</button>
+      <button role="tab" data-tab="s">תלמידים</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"></dialog>
+
+<script>
+'use strict';
+const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelectorAll(q)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)??sessionStorage.getItem(k)}catch{return null}},
+  set(k,v,keep=true){try{(keep?localStorage:sessionStorage).setItem(k,v)}catch{}},
+  del(k){try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch{}}};
+
+/* ---------- הגדרות (נשמרות בדפדפן) ---------- */
+const DEF={tThr:80,sThr:30,kind:'tot',streak:3,delta:10,win:3};
+let cfg={...DEF};
+try{cfg={...DEF,...JSON.parse(store.get('dash-cfg')||'{}')}}catch{}
+const saveCfg=()=>store.set('dash-cfg',JSON.stringify(cfg));
+
+const KINDS={tot:'כלל החיסורים',un:'לא מוצדקים',ex:'מוצדקים'};
+const GRADES=['ז','ח','ט','י','יא','יב'];
+const GCOL={'ט':'#257de0','י':'#f47230','יא':'#00b894','יב':'#f2a600','ז':'#6a4ce2','ח':'#ee7fac'};
+
+/* ---------- קריאת הגיליון ----------
+   השבועות מזוהים לפי הכותרות ולא לפי מספר עמודה,
+   ולכן כל שבוע שיתווסף בעתיד נקלט לבד. */
+const isDate=s=>/\d{1,2}\s*[./]\s*\d{1,2}/.test(s||'');
+function label(s){
+  const n=String(s).match(/\d+/g)||[];
+  return n.length===4?`${+n[0]}.${+n[1]}–${+n[2]}.${+n[3]}`:String(s).trim();
+}
+function pct(x){
+  x=String(x??'').replace(/[\s,\u200e\u200f]/g,'');
+  if(!/^\d*\.?\d+%?$/.test(x))return null;      // ריק, שגיאת נוסחה או טקסט
+  const v=parseFloat(x);
+  return x.endsWith('%')?v:(v<=2?v*100:v);
+}
+function header(rows,title){
+  const i=rows.findIndex(r=>r.some(c=>String(c).includes(title)));
+  if(i<0)throw new Error('לא נמצאה הכותרת "'+title+'" בגיליון');
+  return{i,name:rows[i].findIndex(c=>String(c).includes(title)),h:rows[i].map(c=>String(c).trim()),w:(rows[i-1]||[]).map(c=>String(c).trim())};
+}
+function dropEmpty(weeks,people,keys){
+  const keep=weeks.map((_,i)=>people.some(p=>keys.some(k=>p[k][i]!=null)));
+  people.forEach(p=>keys.forEach(k=>p[k]=p[k].filter((_,i)=>keep[i])));
+  return weeks.filter((_,i)=>keep[i]);
+}
+function parseTeachers(rows){
+  const H=header(rows,'שם המורה'),cols=[];
+  for(let c=H.name+1;c<Math.max(H.h.length,H.w.length);c++)
+    if(isDate(H.w[c])||(H.h[c]||'').includes('הוזנו'))cols.push({c,label:isDate(H.w[c])?label(H.w[c]):'שבוע '+(cols.length+1)});
+  const people=rows.slice(H.i+1).filter(r=>String(r[H.name]||'').trim())
+    .map((r,i)=>({id:'t'+i,name:String(r[H.name]).trim(),v:cols.map(k=>pct(r[k.c]))}));
+  return{weeks:dropEmpty(cols.map(c=>c.label),people,['v']),people};
+}
+function parseStudents(rows){
+  const H=header(rows,'שם התלמיד'),g=H.h.indexOf('שכבה'),k=H.h.indexOf('מקבילה'),W=[];
+  let cur=null;
+  const kindOf=h=>/לא\s*מוצדק/.test(h)?'un':/מוצדק/.test(h)?'ex':/כללי/.test(h)?'tot':null;
+  for(let c=Math.max(H.name,g,k)+1;c<Math.max(H.h.length,H.w.length);c++){
+    const kind=kindOf(H.h[c]||'');
+    if(isDate(H.w[c]))W.push(cur={label:label(H.w[c]),c,cols:{}});
+    else if(kind&&(!cur||cur.cols[kind]!=null))W.push(cur={label:'שבוע '+(W.length+1),c,cols:{}});
+    if(kind)cur.cols[kind]=c;
+  }
+  W.forEach(w=>{if(!Object.keys(w.cols).length)w.cols={un:w.c,ex:w.c+1,tot:w.c+2}});
+  const at=(r,c)=>c==null?null:pct(r[c]);
+  const people=rows.slice(H.i+1).filter(r=>String(r[H.name]||'').trim()).map((r,i)=>{
+    const un=W.map(w=>at(r,w.cols.un)),ex=W.map(w=>at(r,w.cols.ex));
+    return{id:'s'+i,name:String(r[H.name]).trim(),grade:String(r[g]??'').replace(/["'׳״\s]/g,''),cls:String(r[k]??'').trim(),un,ex,
+      tot:W.map((w,j)=>at(r,w.cols.tot)??(un[j]!=null&&ex[j]!=null?un[j]+ex[j]:null))};
+  });
+  return{weeks:dropEmpty(W.map(w=>w.label),people,['un','ex','tot']),people};
+}
+
+/* ---------- חישובים ---------- */
+// ערך מעל 100% נספר בממוצע כ-100%, כדי ששבוע חריג לא יסתיר שבועות נמוכים
+const mean=a=>{const b=a.filter(x=>x!=null);return b.length?b.reduce((s,x)=>s+Math.min(100,x),0)/b.length:null};
+let DB=null;
+const vals=(p,m)=>m==='t'?p.v:p[cfg.kind];
+// הנתון של שבוע שהוזן רק בחלקו לא מייצג, ולכן ברירת המחדל היא השבוע המלא האחרון
+function lastFull(m){
+  const d=DB[m],n=d.weeks.length,c=i=>d.people.filter(p=>(m==='t'?p.v:p.tot)[i]!=null).length;
+  for(let i=n-1;i>=0;i--)if(c(i)>=d.people.length/2)return i;
+  return n-1;
+}
+function stat(p,m,a,b){
+  const v=vals(p,m),thr=m==='t'?cfg.tThr:cfg.sThr,bad=x=>m==='t'?x<thr:x>=thr;
+  const avg=mean(v.slice(a,b+1)),last=v[b]??null;
+  let streak=0;
+  for(let i=b;i>=0;i--){if(v[i]==null)continue;if(bad(v[i]))streak++;else break}
+  const w=cfg.win,A=v.slice(Math.max(0,b-w+1),b+1),B=v.slice(Math.max(0,b-2*w+1),Math.max(0,b-w+1));
+  const enough=x=>x.filter(y=>y!=null).length>=Math.min(2,w);
+  const trend=enough(A)&&enough(B)?mean(A)-mean(B):null;
+  const before=mean(v.slice(Math.max(0,b-w),b));
+  const long=streak>=cfg.streak;
+  const once=!long&&last!=null&&bad(last)&&before!=null&&!bad(before);
+  const over=avg!=null&&bad(avg);
+  const dir=trend==null||Math.abs(trend)<cfg.delta?0:Math.sign(trend);
+  const mood=dir===0?0:(m==='t'?dir:-dir);   // 1 שיפור, -1 הרעה
+  return{p,v,avg,last,streak,trend,long,once,over,mood};
+}
+const f0=x=>x==null?'–':Math.round(x)+'%';
+const num=x=>`<span class="n">${f0(x)}</span>`;
+const wk=l=>`<bdi dir="ltr">${esc(l)}</bdi>`;
+function trendTxt(t,m){
+  if(t==null)return'<span class="flat">אין מספיק שבועות</span>';
+  const r=Math.round(t);if(!r)return'<span class="flat">ללא שינוי</span>';
+  const good=m==='t'?r>0:r<0,strong=Math.abs(t)>=cfg.delta;
+  return`<span class="tw ${strong?(good?'up':'down'):'flat'}" style="font-weight:${strong?600:400}">${r>0?'▲':'▼'} ${Math.abs(r)} נק׳</span>`;
+}
+function pill(s,m){
+  if(s.long)return`<span class="pill bad">${m==='t'?'נמוך':'ממושך'}, ${s.streak} שבועות ברצף</span>`;
+  if(s.once)return`<span class="pill warn">${m==='t'?'ירידה השבוע':'שבוע חריג'}</span>`;
+  if(s.avg==null)return'<span class="flat">אין נתונים</span>';
+  if(s.over)return`<span class="pill warn">${m==='t'?'מתחת לסף':'מעל הסף'}</span>`;
+  return`<span class="pill good">${m==='t'?'עומד ביעד':'תקין'}</span>`;
+}
+const cname=p=>p.grade+(p.cls?p.cls:'');
+
+/* ---------- גרפים ---------- */
+const charts=[];
+function line(el,o){charts.push({el,o});drawLine(el,o)}
+function drawLine(el,{weeks,series,ref,h=210,name}){
+  const W=Math.max(260,el.clientWidth),L=38,R=14,T=14,B=26,n=weeks.length;
+  const all=series.flatMap(s=>s.vals).filter(x=>x!=null).concat(ref?[ref.v]:[]);
+  const top=Math.max(...all,10),step=top>120?50:top>50?25:top>25?10:5,max=Math.ceil(top/step)*step;
+  const x=i=>n<2?(L+W-R)/2:L+i*(W-L-R)/(n-1),y=v=>T+(1-v/max)*(h-T-B);
+  let g='';
+  for(let v=0;v<=max;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3eaec"/><text x="${L-7}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
+  const every=Math.ceil(n/Math.max(1,Math.floor((W-L-R)/52)));
+  weeks.forEach((w,i)=>{if((n-1-i)%every===0)g+=`<text x="${x(i)}" y="${h-6}" text-anchor="middle">${esc(w.split('–')[0])}</text>`});
+  if(ref)g+=`<line x1="${L}" x2="${W-R}" y1="${y(ref.v)}" y2="${y(ref.v)}" stroke="#56696f" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${L+5}" y="${y(ref.v)-6}" style="fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px">${esc(ref.label)}</text>`;
+  series.forEach(s=>{
+    let d='',pen=false;
+    s.vals.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.vals.forEach((v,i)=>{if(v!=null&&(i===n-1||(s.vals[i-1]==null&&s.vals[i+1]==null)))g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`});
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="${esc(name)}">${g}<line class="cur" y1="${T}" y2="${h-B}" stroke="#16292e" stroke-width="1" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  const tip=$('.tip',el),cur=$('.cur',el);
+  el.onpointermove=e=>{
+    const px=(e.clientX-el.getBoundingClientRect().left)*W/el.clientWidth;
+    const i=n<2?0:Math.max(0,Math.min(n-1,Math.round((px-L)/((W-L-R)/(n-1)))));
+    cur.setAttribute('x1',x(i));cur.setAttribute('x2',x(i));cur.setAttribute('visibility','visible');
+    tip.innerHTML=`<b>${wk(weeks[i])}</b>`+series.map(s=>`<div><i style="background:${s.color}"></i>${esc(s.name)}: ${num(s.vals[i])}</div>`).join('');
+    tip.hidden=false;
+    const l=x(i)*el.clientWidth/W,tw=tip.offsetWidth;
+    tip.style.left=(l+tw+14>el.clientWidth?Math.max(0,l-tw-12):l+12)+'px';
+  };
+  el.onpointerleave=()=>{tip.hidden=true;cur.setAttribute('visibility','hidden')};
+}
+function columns(el,o){charts.push({el,o,bar:1});drawCols(el,o)}
+function drawCols(el,{items,h=210,name}){
+  const W=Math.max(260,el.clientWidth),T=24,B=28,bw=W/items.length,max=Math.max(1,...items.map(i=>i.v));
+  let g=`<line x1="0" x2="${W}" y1="${h-B}" y2="${h-B}" stroke="#c9d6d9"/>`;
+  items.forEach((it,i)=>{
+    const bh=it.v/max*(h-T-B),w=Math.min(64,bw*.62),X=i*bw+(bw-w)/2,Y=h-B-bh,r=Math.min(4,bh);
+    if(bh>0)g+=`<path d="M${X} ${h-B}V${Y+r}Q${X} ${Y} ${X+r} ${Y}H${X+w-r}Q${X+w} ${Y} ${X+w} ${Y+r}V${h-B}Z" fill="${it.color}"><title>${esc(it.label)}: ${it.v}</title></path>`;
+    g+=`<text x="${i*bw+bw/2}" y="${Y-7}" text-anchor="middle" style="font-size:15px;font-weight:600;fill:var(--ink)">${it.v}</text><text x="${i*bw+bw/2}" y="${h-8}" text-anchor="middle">${esc(it.label)}</text>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="${esc(name)}">${g}</svg>`;
+}
+function spark(v,color){
+  const w=96,h=28,n=v.length,x=i=>n<2?w/2:3+i*(w-6)/(n-1),y=a=>h-3-Math.min(100,a)/100*(h-6);
+  let d='',pen=false,l=null;
+  v.forEach((a,i)=>{if(a==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(a).toFixed(1);pen=true;l=[x(i),y(a)]});
+  return`<svg width="${w}" height="${h}" style="direction:ltr;display:block" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${l?`<circle cx="${l[0]}" cy="${l[1]}" r="3" fill="${color}"/>`:''}</svg>`;
+}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>charts.forEach(c=>{if(c.el.isConnected)(c.bar?drawCols:drawLine)(c.el,c.o)}),120)});
+const legend=s=>s.length<2?'':`<div class="legend">${s.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('')}</div>`;
+const weekly=(people,m)=>DB[m].weeks.map((_,i)=>mean(people.map(p=>vals(p,m)[i])));
+
+/* ---------- מצב תצוגה ---------- */
+const ui={tab:'home',t:{},s:{}};
+function resetView(){
+  for(const m of['t','s']){
+    const b=lastFull(m),old=ui[m];
+    ui[m]={span:'4',b,chip:'all',q:'',sort:'avg',desc:m==='s',show:40,grade:'',cls:'',...old,b};
+    if(ui[m].from==null||ui[m].from>b)ui[m].from=0;
+  }
+}
+const from=m=>{const u=ui[m];return u.span==='all'?0:u.span==='pick'?Math.min(u.from,u.b):Math.max(0,u.b+1-(+u.span))};
+
+function render(){
+  charts.length=0;
+  $$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
+  const M=$('#main');
+  const demo=SCRIPT_URL?'':'<p class="note">אלה נתוני הדגמה מומצאים. כדי לראות את הנתונים מהגיליון, מדביקים את כתובת הסקריפט בשורה SCRIPT_URL בראש הקובץ.</p>';
+  M.innerHTML=demo+'<div id="view"></div>';
+  ui.tab==='home'?home($('#view')):board($('#view'),ui.tab);
+}
+
+/* ---------- סקירה ---------- */
+function home(V){
+  const side=m=>{
+    const b=lastFull(m),a=Math.max(0,b-3),L=DB[m].people.map(p=>stat(p,m,a,b));
+    const W=weekly(DB[m].people,m),d=b>0&&W[b]!=null&&W[b-1]!=null?W[b]-W[b-1]:null,t=m==='t';
+    const withLast=L.filter(s=>s.last!=null),ok=withLast.filter(s=>t?s.last>=cfg.tThr:s.last>=cfg.sThr).length;
+    return{m,t,b,W,d,ok,n:withLast.length,
+      bad:L.filter(s=>s.long).sort((x,y)=>t?x.avg-y.avg:y.avg-x.avg),
+      up:L.filter(s=>s.mood>0).sort((x,y)=>Math.abs(y.trend)-Math.abs(x.trend))};
+  };
+  const S=[side('t'),side('s')];
+  const li=(s,m,right)=>`<li><button data-open="${s.p.id}"><span class="nm">${esc(s.p.name)}${m==='s'?` <small>${esc(cname(s.p))}</small>`:''}</span>${spark(s.v,m==='t'?'#257de0':'#f47230')}<span class="v">${right}</span></button></li>`;
+  V.innerHTML=
+  `<div class="g2">${S.map(x=>`<section class="card"><h2>${x.t?'מורים: הזנה במשוב':'תלמידים: היעדרויות'}</h2>
+    <p class="cap">ממוצע בית ספרי, שבוע ${wk(DB[x.m].weeks[x.b])}${x.t?'':', '+KINDS[cfg.kind]}</p>
+    <div class="kpi"><b class="n">${f0(x.W[x.b])}</b>${x.d==null?'':`<span class="delta ${Math.round(x.d)===0?'flat':(x.d>0)===x.t?'up':'down'}">${Math.round(x.d)===0?'ללא שינוי מהשבוע הקודם':`${x.d>0?'▲':'▼'} ${Math.abs(Math.round(x.d))} נק׳ מהשבוע הקודם`}</span>`}</div>
+    <p class="kpi-line">${x.t?`<strong>${x.ok}</strong> מתוך ${x.n} מורים הזינו ${cfg.tThr}% ומעלה`:`<strong>${x.ok}</strong> מתוך ${x.n} תלמידים נעדרו ${cfg.sThr}% ומעלה`}</p>
+    <div class="chart" id="c-${x.m}"></div></section>`).join('')}</div>
+  <div class="g2">${S.map(x=>`<section class="card"><h2>${x.t?'מורים שדורשים טיפול':'תלמידים שדורשים טיפול'}</h2>
+    <p class="cap">${x.t?`מתחת ל-${cfg.tThr}%`:`${cfg.sThr}% היעדרות ומעלה`}, ${cfg.streak} שבועות ברצף או יותר. בצד: ממוצע 4 שבועות</p>
+    ${x.bad.length?`<ul class="list">${x.bad.slice(0,7).map(s=>li(s,x.m,num(s.avg))).join('')}</ul><button class="more" data-go="${x.m}:long">לכל ה-${x.bad.length} ←</button>`:'<p class="empty">אין כרגע. מצוין.</p>'}</section>`).join('')}</div>
+  <div class="g2">${S.map(x=>`<section class="card"><h2>${x.t?'מורים שהשתפרו':'תלמידים שההיעדרות שלהם ירדה'}</h2>
+    <p class="cap">${cfg.win} השבועות האחרונים מול ${cfg.win} שלפניהם</p>
+    ${x.up.length?`<ul class="list">${x.up.slice(0,5).map(s=>li(s,x.m,trendTxt(s.trend,x.m))).join('')}</ul><button class="more" data-go="${x.m}:up">לכל ה-${x.up.length} ←</button>`:'<p class="empty">אין שינוי בולט בתקופה הזאת.</p>'}</section>`).join('')}</div>`;
+  S.forEach(x=>line($('#c-'+x.m),{weeks:DB[x.m].weeks,name:'ממוצע שבועי',series:[{name:'ממוצע',color:x.t?'#257de0':'#f47230',vals:x.W}],ref:x.t?{v:cfg.tThr,label:`סף ${cfg.tThr}%`}:null}));
+}
+
+/* ---------- מסך מורים / תלמידים ---------- */
+const CHIPS={t:[['all','הכול'],['over','מתחת לסף'],['long','נמוך ברצף'],['once','ירידה השבוע'],['up','משתפרים'],['down','יורדים'],['full','הזנה מלאה']],
+             s:[['all','הכול'],['over','מעל הסף'],['long','היעדרות ממושכת'],['once','שבוע חריג'],['down','במגמת עלייה'],['up','במגמת ירידה']]};
+const TEST={all:()=>1,over:s=>s.over,long:s=>s.long,once:s=>s.once,up:s=>s.mood>0,down:s=>s.mood<0,full:s=>s.avg!=null&&Math.round(s.avg)>=100};
+function board(V,m){
+  const u=ui[m],t=m==='t',W=DB[m].weeks;
+  const opt=(a,sel)=>a.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`).join('');
+  const grades=t?[]:[...new Set(DB.s.people.map(p=>p.grade))].sort((a,b)=>GRADES.indexOf(a)-GRADES.indexOf(b));
+  const classes=t?[]:[...new Set(DB.s.people.filter(p=>!u.grade||p.grade===u.grade).map(p=>p.cls))].sort((a,b)=>a.localeCompare(b,'he',{numeric:true}));
+  V.innerHTML=`
+  <div class="filters">
+    <div class="f">תקופה<div class="seg" id="span">${[['1','שבוע אחד'],['4','4 שבועות'],['all','הכול'],['pick','בחירה']].map(([k,l])=>`<button data-v="${k}" aria-pressed="${u.span===k}">${l}</button>`).join('')}</div></div>
+    ${u.span==='pick'?`<label class="f">משבוע<select id="from">${opt(W.map((w,i)=>[i,w]).slice(0,u.b+1),from(m))}</select></label>`:''}
+    <label class="f">${u.span==='1'?'שבוע':'עד שבוע'}<select id="to">${opt(W.map((w,i)=>[i,w]),u.b)}</select></label>
+    <div class="f"><label for="thrN">${t?'להציג כחריג מתחת ל-':'להציג כחריג החל מ-'}</label><div class="thr"><input type="range" id="thrR" min="${t?0:5}" max="100" step="5" value="${t?cfg.tThr:cfg.sThr}" aria-label="סף באחוזים"><input type="number" id="thrN" min="1" max="100" value="${t?cfg.tThr:cfg.sThr}">%</div></div>
+    ${t?'':`<label class="f">סוג חיסור<select id="kind">${opt(Object.entries(KINDS),cfg.kind)}</select></label>
+    <label class="f">שכבה<select id="grade">${opt([['','כולן'],...grades.map(g=>[g,g])],u.grade)}</select></label>
+    <label class="f">כיתה<select id="cls"${u.grade?'':' disabled'}>${opt([['','כולן'],...classes.map(c=>[c,u.grade+c])],u.cls)}</select></label>`}
+  </div>
+  <div id="body"></div>`;
+  const re=()=>board(V,m);
+  $('#span').onclick=e=>{const b=e.target.closest('button');if(b){u.span=b.dataset.v;re()}};
+  if($('#from'))$('#from').onchange=e=>{u.from=+e.target.value;re()};
+  $('#to').onchange=e=>{u.b=+e.target.value;re()};
+  const setThr=v=>{v=Math.max(1,Math.min(100,Math.round(+v)||1));cfg[t?'tThr':'sThr']=v;$('#thrR').value=v;saveCfg();body(m)};
+  $('#thrR').oninput=e=>{$('#thrN').value=e.target.value;setThr(e.target.value)};
+  $('#thrN').onchange=e=>{setThr(e.target.value);e.target.value=cfg[t?'tThr':'sThr']};
+  if(!t){
+    $('#kind').onchange=e=>{cfg.kind=e.target.value;saveCfg();re()};
+    $('#grade').onchange=e=>{u.grade=e.target.value;u.cls='';re()};
+    $('#cls').onchange=e=>{u.cls=e.target.value;re()};
+  }
+  body(m);
+}
+function pool(m){const u=ui[m];return DB[m].people.filter(p=>m==='t'||((!u.grade||p.grade===u.grade)&&(!u.cls||p.cls===u.cls)))}
+function body(m){
+  charts.length=0;
+  const u=ui[m],t=m==='t',a=from(m),b=u.b,W=DB[m].weeks,people=pool(m),S=people.map(p=>stat(p,m,a,b));
+  const period=a===b?`שבוע ${wk(W[b])}`:`${b-a+1} שבועות, ${wk(W[a].split('–')[0])} עד ${wk(W[b].split('–').pop())}`;
+  $('#body').innerHTML=`
+  <div class="g2">
+    <section class="card"><h2>${t?'ממוצע ההזנה לאורך השנה':'ממוצע ההיעדרות לאורך השנה'}</h2><p class="cap">${t?'כל המורים, לפי שבוע':KINDS[cfg.kind]+', לפי שבוע'}</p><div class="chart" id="c1"></div><div id="lg"></div></section>
+    <section class="card"><h2>${t?'כמה מורים בכל רמת הזנה':'ממוצע היעדרות לפי כיתה'}</h2><p class="cap">${period}${t?'':'. לחיצה על כיתה מסננת'}</p><div id="c2" class="${t?'chart':''}"></div></section>
+  </div>
+  <section class="card">
+    <div class="head"><div><h2>${t?'רשימת המורים':'רשימת התלמידים'}</h2><p class="cap">${period}</p></div>
+      <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label class="f grow"><input type="search" id="q" placeholder="חיפוש שם" aria-label="חיפוש שם" value="${esc(u.q)}"></label><button class="btn" id="csv">הורדה לאקסל</button></div></div>
+    <div class="chips" id="chips"></div><div id="tbl"></div>
+  </section>`;
+  if(t){
+    line($('#c1'),{weeks:W,name:'ממוצע הזנה שבועי',series:[{name:'ממוצע',color:'#257de0',vals:weekly(people,m)}],ref:{v:cfg.tThr,label:`סף ${cfg.tThr}%`},h:230});
+    const bands=[[0,20],[20,40],[40,60],[60,80],[80,101]],ramp=['#9dc8f7','#6aabf1','#338ced','#2370cd','#0f4a96'];
+    columns($('#c2'),{h:230,name:'התפלגות מורים לפי רמת הזנה',items:bands.map(([x,y],i)=>({label:`${x}–${Math.min(100,y)}%`,color:ramp[i],v:S.filter(s=>s.avg!=null&&s.avg>=x&&s.avg<y).length}))});
+  }else{
+    const all={name:'כל בית הספר',color:'#8a9a9e',vals:weekly(DB.s.people,m)};
+    const gs=[...new Set(DB.s.people.map(p=>p.grade))].sort((x,y)=>GRADES.indexOf(x)-GRADES.indexOf(y));
+    const ser=u.grade?[{name:u.cls?`כיתה ${u.grade}${u.cls}`:`שכבה ${u.grade}`,color:GCOL[u.grade]||'#6a4ce2',vals:weekly(people,m)},all]
+      :gs.map(g=>({name:'שכבה '+g,color:GCOL[g]||'#6a4ce2',vals:weekly(DB.s.people.filter(p=>p.grade===g),m)}));
+    line($('#c1'),{weeks:W,name:'ממוצע היעדרות שבועי',series:ser,h:230});$('#lg').innerHTML=legend(ser);
+    heat($('#c2'),gs,a,b);
+  }
+  $('#q').oninput=e=>{u.q=e.target.value;u.show=40;table(m,S)};
+  $('#csv').onclick=()=>csv(m,rows(m,S),a,b);
+  table(m,S);
+}
+function heat(el,gs,a,b){
+  const u=ui.s,cs=[...new Set(DB.s.people.map(p=>p.cls))].sort((x,y)=>x.localeCompare(y,'he',{numeric:true}));
+  const M={};DB.s.people.forEach(p=>(M[p.grade+'|'+p.cls]??=[]).push(mean(p[cfg.kind].slice(a,b+1))));
+  const V=Object.fromEntries(Object.entries(M).map(([k,v])=>[k,mean(v)]));
+  const ns=Object.values(V).filter(x=>x!=null),lo=Math.min(...ns),hi=Math.max(...ns);
+  const R=['#fdeadf','#fbd0b8','#f8ad84','#f47230','#c9501a','#963a10'];
+  let h='<span></span>'+cs.map(c=>`<span class="h">${esc(c)}</span>`).join('');
+  gs.forEach(g=>{h+=`<span class="h">${esc(g)}</span>`+cs.map(c=>{
+    const v=V[g+'|'+c];if(v==null)return'<span></span>';
+    const i=hi===lo?0:Math.min(5,Math.floor((v-lo)/(hi-lo)*6));
+    return`<button data-g="${esc(g)}" data-c="${esc(c)}" class="${u.grade===g&&u.cls===c?'on':''}" style="background:${R[i]};color:${i>3?'#fff':'#16292e'}" aria-label="כיתה ${esc(g+c)}: ${f0(v)}">${Math.round(v)}</button>`}).join('')});
+  el.innerHTML=`<div class="heat" style="grid-template-columns:28px repeat(${cs.length},minmax(0,1fr))">${h}</div><p class="cap" style="margin-top:12px">המספרים באחוזים. צבע כהה: יותר היעדרויות.</p>`;
+  el.onclick=e=>{const x=e.target.closest('button');if(!x)return;const same=u.grade===x.dataset.g&&u.cls===x.dataset.c;u.grade=same?'':x.dataset.g;u.cls=same?'':x.dataset.c;board($('#view'),'s')};
+}
+function rows(m,S){
+  const u=ui[m],q=u.q.trim().split(/\s+/).filter(Boolean);
+  const key={name:s=>s.p.name,cls:s=>GRADES.indexOf(s.p.grade)*100+(+s.p.cls||0),avg:s=>s.avg,last:s=>s.last,trend:s=>s.trend}[u.sort];
+  return S.filter(TEST[u.chip]).filter(s=>q.every(w=>s.p.name.includes(w))).sort((x,y)=>{
+    const A=key(x),B=key(y);if(A==null||B==null)return(A==null)-(B==null);
+    const r=typeof A==='string'?A.localeCompare(B,'he'):A-B;return(u.desc?-r:r)||x.p.name.localeCompare(y.p.name,'he')});
+}
+function table(m,S){
+  const u=ui[m],t=m==='t',L=rows(m,S);
+  $('#chips').innerHTML=CHIPS[m].map(([k,l])=>`<button data-c="${k}" aria-pressed="${u.chip===k}">${l}<b>${S.filter(TEST[k]).length}</b></button>`).join('');
+  $('#chips').onclick=e=>{const b=e.target.closest('button');if(b){u.chip=b.dataset.c;u.show=40;table(m,S)}};
+  const th=(k,l,c='')=>`<th class="${c}"${u.sort===k?` aria-sort="${u.desc?'descending':'ascending'}"`:''}><button data-s="${k}">${l}${u.sort===k?(u.desc?' ↓':' ↑'):''}</button></th>`;
+  const color=s=>t?(s.over?'#f2a600':'#257de0'):(s.over?'#c9501a':'#f8ad84');
+  $('#tbl').innerHTML=!L.length?'<p class="empty">אין שמות שמתאימים לסינון הזה.</p>':`<table><thead><tr>${th('name','שם')}${t?'':th('cls','כיתה')}${th('avg','ממוצע בתקופה')}${th('last','שבוע אחרון','hide-m')}${th('trend','מגמה')}<th class="hide-m">מתחילת השנה</th><th class="hide-m">מצב</th></tr></thead><tbody>${
+    L.slice(0,u.show).map(s=>`<tr class="row" data-open="${s.p.id}"><td><button class="link">${esc(s.p.name)}</button></td>${t?'':`<td>${esc(cname(s.p))}</td>`}<td><div class="meter"><span class="n">${f0(s.avg)}</span><span class="tr hide-m"><i style="width:${Math.min(100,s.avg||0)}%;background:${color(s)}"></i></span></div></td><td class="hide-m"><span class="n${s.last>100?' over':''}"${s.last>100?' title="מעל 100%, כדאי לבדוק את ההזנה"':''}>${f0(s.last)}</span></td><td>${trendTxt(s.trend,m)}</td><td class="hide-m">${spark(s.v,t?'#257de0':'#f47230')}</td><td class="hide-m">${pill(s,m)}</td></tr>`).join('')}</tbody></table>
+    ${L.length>u.show?`<button class="more" id="more">להציג עוד (${L.length-u.show} נוספים)</button>`:''}`;
+  $$('#tbl th button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(u.sort===k)u.desc=!u.desc;else{u.sort=k;u.desc=k!=='name'&&k!=='cls'&&!t}table(m,S)});
+  if($('#more'))$('#more').onclick=()=>{u.show+=100;table(m,S)};
+}
+function csv(m,L,a,b){
+  const t=m==='t',W=DB[m].weeks,q=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
+  const p=x=>x==null?'':Math.round(x*10)/10+'%';
+  const out=[['שם',...(t?[]:['כיתה']),'ממוצע בתקופה','שינוי בנקודות','שבועות חריגים ברצף',...W.slice(a,b+1)].map(q).join(',')];
+  L.forEach(s=>out.push([q(s.p.name),...(t?[]:[q(cname(s.p))]),p(s.avg),s.trend==null?'':Math.round(s.trend),s.streak,...s.v.slice(a,b+1).map(p)].join(',')));
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+out.join('\r\n')],{type:'text/csv'}));l.download=(t?'מורים':'תלמידים')+'.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000);
+}
+
+/* ---------- כרטיס אישי ---------- */
+const dlg=$('#dlg');
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+function person(id){
+  const m=id[0],t=m==='t',p=DB[m].people.find(x=>x.id===id),n=DB[m].weeks.length,b=ui.tab==='home'?lastFull(m):ui[m].b,s=stat(p,m,0,b),W=DB[m].weeks;
+  const ser=t?[{name:p.name,color:'#257de0',vals:p.v},{name:'ממוצע המורים',color:'#8a9a9e',vals:weekly(DB.t.people,m)}]
+    :[{name:'לא מוצדקים',color:'#f47230',vals:p.un},{name:'מוצדקים',color:'#257de0',vals:p.ex},{name:'כלל החיסורים',color:'#16292e',vals:p.tot}];
+  dlg.innerHTML=`<div class="head"><div><h2>${esc(p.name)}${t?'':` <span style="font-weight:400;color:var(--ink2)">${esc(cname(p))}</span>`}</h2><p style="margin-top:6px">${pill(s,m)}</p></div><button class="btn" data-close>סגירה</button></div>
+  <div class="facts"><div><span>שבוע ${wk(W[b])}</span><b>${num(s.last)}</b></div><div><span>ממוצע מתחילת השנה</span><b>${num(s.avg)}</b></div><div><span>${cfg.win} שבועות מול קודמים</span><b style="font-size:17px">${trendTxt(s.trend,m)}</b></div><div><span>${t?'שבועות מתחת לסף':'שבועות מעל הסף'}</span><b class="n">${s.v.filter(x=>x!=null&&(t?x<cfg.tThr:x>=cfg.sThr)).length} / ${s.v.filter(x=>x!=null).length}</b></div></div>
+  <div class="chart" id="pc"></div>${legend(ser)}
+  <details class="weeks"><summary>כל השבועות בטבלה</summary><table><thead><tr><th>שבוע</th>${ser.map(x=>`<th>${esc(t&&x===ser[0]?'הזנה':x.name)}</th>`).join('')}</tr></thead><tbody>${W.map((w,i)=>`<tr><td>${wk(w)}</td>${ser.map(x=>`<td>${num(x.vals[i])}</td>`).join('')}</tr>`).reverse().join('')}</tbody></table></details>`;
+  dlg.showModal();dlg.scrollTop=0;
+  line($('#pc'),{weeks:W,name:'מגמה שבועית',series:ser,ref:{v:t?cfg.tThr:cfg.sThr,label:`סף ${t?cfg.tThr:cfg.sThr}%`},h:230});
+}
+function settings(){
+  const r=(k,l,d,min,max,u)=>`<div class="set"><label for="x-${k}">${l}<small>${d}</small></label><span class="f" style="flex-direction:row;align-items:center"><input type="number" id="x-${k}" data-k="${k}" min="${min}" max="${max}" value="${cfg[k]}"> ${u}</span></div>`;
+  dlg.innerHTML=`<div class="head"><h2>הגדרות</h2><button class="btn" data-close>סגירה</button></div>
+  ${r('tThr','סף הזנה למורים','מתחת לאחוז הזה המורה מסומן',1,100,'%')}
+  ${r('sThr','סף היעדרות לתלמידים','החל מהאחוז הזה התלמיד מסומן',1,100,'%')}
+  ${r('streak','רצף שדורש טיפול','כמה שבועות חריגים ברצף',2,12,'שבועות')}
+  ${r('win','חלון להשוואת מגמה','כמה שבועות אחרונים משווים לשבועות שלפניהם',1,8,'שבועות')}
+  ${r('delta','שינוי שנחשב מגמה','הפרש קטן יותר לא מסומן',1,50,'נק׳')}
+  <ul class="defs"><li>ההגדרות נשמרות בדפדפן הזה בלבד.</li><li>ממוצע הוא ממוצע פשוט של האחוזים השבועיים, כי בגיליון אין מספר שעות.</li><li>ערך מעל 100% מוצג כמו שהוא, אבל נספר בממוצע כ-100%.</li><li>תא ריק או שגיאת נוסחה לא נספרים.</li></ul>
+  <button class="btn" id="def" style="margin-top:8px">חזרה לברירת המחדל</button>`;
+  $$('[data-k]',dlg).forEach(i=>i.onchange=()=>{i.value=cfg[i.dataset.k]=Math.max(+i.min,Math.min(+i.max,Math.round(+i.value)||DEF[i.dataset.k]));saveCfg();render()});
+  $('#def').onclick=()=>{cfg={...DEF,kind:cfg.kind};saveCfg();render();settings()};
+  if(!dlg.open)dlg.showModal();
+}
+
+/* ---------- טעינה וכניסה ---------- */
+const ERR={password:'הסיסמה לא נכונה.',blocked:'היו יותר מדי ניסיונות. אפשר לנסות שוב בעוד 10 דקות.',setup:'צריך להגדיר סיסמה בסקריפט ולפרוס גרסה חדשה.'};
+async function load(pw){
+  let raw;
+  if(!SCRIPT_URL)raw=demo();
+  else{
+    let r;
+    try{r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({password:pw})});raw=await r.json()}
+    catch{throw new Error('אין חיבור לגיליון. כדאי לבדוק את האינטרנט, את כתובת הסקריפט ושהפריסה פתוחה ל"כולם".')}
+    if(!raw.ok){const e=new Error(ERR[raw.error]||'שגיאה בקריאת הגיליון: '+(raw.message||''));e.code=raw.error;throw e}
+  }
+  const db={t:parseTeachers(raw.teachers),s:parseStudents(raw.students)};
+  if(!db.t.weeks.length||!db.s.weeks.length)throw new Error('לא נמצאו שבועות עם נתונים בגיליון.');
+  DB=db;resetView();
+  $('#stamp').textContent='עודכן מהגיליון היום בשעה '+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+  $('#gate').hidden=true;$('#app').hidden=false;render();
+}
+async function enter(pw,keep){
+  const go=$('#go');go.disabled=true;go.textContent='טוען נתונים מהגיליון…';$('#err').textContent='';
+  try{await load(pw);store.del('dash-pw');store.set('dash-pw',pw,keep)}
+  catch(e){if(e.code==='password')store.del('dash-pw');$('#err').textContent=e.message}
+  go.disabled=false;go.textContent='כניסה';
+}
+$('#login').onsubmit=e=>{e.preventDefault();enter($('#pw').value,$('#rem').checked)};
+$('#refresh').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='מרענן…';try{await load(store.get('dash-pw'))}catch(x){alert(x.message)}b.disabled=false;b.textContent='רענון נתונים'};
+$('#logout').onclick=()=>{store.del('dash-pw');location.reload()};
+$('#openSet').onclick=settings;
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){ui.tab=b.dataset.tab;render();scrollTo(0,0)}};
+$('#main').addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o)return person(o.dataset.open);
+  const g=e.target.closest('[data-go]');if(g){const[m,c]=g.dataset.go.split(':');ui.tab=m;Object.assign(ui[m],{chip:c,span:'4',b:lastFull(m),q:'',grade:'',cls:'',show:40});render();$('#tbl').scrollIntoView({block:'center'})}
+});
+
+/* ---------- נתוני הדגמה מומצאים ---------- */
+function demo(){
+  let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,cl=x=>Math.max(0,Math.min(100,x)).toFixed(1)+'%';
+  const wks=['1.9-3.9','6.9-10.9','13.9-17.9','5.10-8.10','11.10-15.10','18.10-22.10','25.10-29.10','1.11-5.11','8.11-12.11','15.11-19.11'];
+  const T=[['','',...wks],["מס'",'שם המורה',...wks.map(()=>'אחוז שיעורים שהוזנו')]];
+  for(let i=1;i<=60;i++){const b=30+R()*70,d=(R()-.45)*6;T.push([i,'מורה לדוגמה '+i,...wks.map((_,w)=>cl(b+d*w+(R()-.5)*22))])}
+  const S=[['','','','',...wks.flatMap(w=>[w,'',''])],["מס'",'שם התלמיד','שכבה','מקבילה',...wks.flatMap(()=>['אחוז חיסורים(לא מוצדקים)','אחוז חיסורים מוצדקים','אחוז חיסורים כללי'])]];
+  let n=0;['ט','י','יא','יב'].forEach((g,gi)=>{for(let c=1;c<=6;c++)for(let k=0;k<14;k++){const b=R()**3*55+gi*2,d=(R()-.5)*3;
+    S.push([++n,'תלמיד/ה לדוגמה '+n,g,c,...wks.flatMap((_,w)=>{const u=Math.max(0,Math.min(80,b+d*w+(R()-.5)*16)),e=R()<.25?R()*18:0;return[cl(u),cl(e),cl(u+e)]})])}});
+  return{teachers:T,students:S};
+}
+if(!SCRIPT_URL)load('').catch(e=>$('#err').textContent=e.message);
+else{const p=store.get('dash-pw');if(p){let k=false;try{k=!!localStorage.getItem('dash-pw')}catch{}$('#rem').checked=k;enter(p,k)}}
+</script>
+</body>
+</html>
